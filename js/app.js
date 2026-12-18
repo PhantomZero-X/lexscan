@@ -354,6 +354,7 @@ window.lexscanScan=function(q,mode="materi"){
   }
   const input=$("#query"); input.value=q; input.dispatchEvent(new Event("input"));
   $("#scanner").scrollIntoView({behavior:"smooth",block:"start"});
+  history.replaceState(null,"","#scanner");
   scan();
 };
 
@@ -430,9 +431,16 @@ function init(){
   $("#exportMd").addEventListener("click",()=>download("lexscan-bacaan.md",
     "# Daftar bacaan LexScan\n\n"+saved.map(it=>`- ${citation(it)}`).join("\n")+"\n","text/markdown"));
   $("#exportJson").addEventListener("click",()=>download("lexscan-bacaan.json",JSON.stringify(saved,null,2),"application/json"));
-  $("#clearSaved").addEventListener("click",()=>{
+  const clearSavedBtn=$("#clearSaved");
+  clearSavedBtn.addEventListener("click",()=>{
     if(!saved.length) return;
-    if(confirm("Hapus semua daftar bacaan tersimpan?")){ saved=[]; persistSaved(); renderResults(); }
+    if(clearSavedBtn.dataset.armed){
+      saved=[]; persistSaved(); renderResults();
+      delete clearSavedBtn.dataset.armed; clearSavedBtn.textContent="Hapus semua";
+    }else{
+      clearSavedBtn.dataset.armed="1"; clearSavedBtn.textContent="Yakin? Klik lagi";
+      setTimeout(()=>{delete clearSavedBtn.dataset.armed;clearSavedBtn.textContent="Hapus semua";},4000);
+    }
   });
 
   const subjects=["Semua",...new Set(LEXSCAN_QUESTIONS.map(q=>q[0]))];
@@ -452,9 +460,9 @@ function init(){
     try{localStorage.setItem("lexscan:theme",next);}catch{}
   });
   const queryInput=$("#query"), clearBtn=$("#clearQuery");
-  const syncClear=()=>{clearBtn.hidden=!queryInput.value;};
+  const syncClear=()=>{clearSavedBtn.hidden=!queryInput.value;};
   queryInput.addEventListener("input",syncClear); syncClear();
-  clearBtn.addEventListener("click",()=>{queryInput.value="";syncClear();queryInput.focus();});
+  clearSavedBtn.addEventListener("click",()=>{queryInput.value="";syncClear();queryInput.focus();});
   document.addEventListener("keydown",e=>{
     if(e.key==="/" && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName||"")){
       e.preventDefault(); queryInput.focus(); queryInput.select();

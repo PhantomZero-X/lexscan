@@ -36,7 +36,7 @@
         <span class="semNum">S${s.sem}</span>
         <span class="semName">${esc(s.title)}</span>
         <span class="semBar"><i style="width:${p.pct}%"></i></span>
-        <span class="semPct">${p.d}/${p.total}${s.sem===mySem?" · kamu di sini":""}</span>
+        <span class="semPct">${p.d}/${p.total}</span>${s.sem===mySem?'<span class="semMine">kamu di sini</span>':""}
       </button>`;
     }).join("");
     document.querySelectorAll(".semTab").forEach(b=>b.addEventListener("click",()=>{
@@ -49,7 +49,7 @@
     $("#semesterDetail").innerHTML=`
       <div class="semHead">
         <div>
-          <p class="qmeta">Semester ${s.sem}${s.sem===mySem?" · semester kamu":""} · ${p.pct}% selesai</p>
+          <p class="qmeta" id="semMeta">Semester ${s.sem}${s.sem===mySem?" · semester kamu":""} · ${p.pct}% selesai</p>
           <h3>${esc(s.title)}</h3>
           <p class="hint">${esc(s.theme)}</p>
         </div>
@@ -78,6 +78,8 @@
       cb.checked?done.add(cb.dataset.course):done.delete(cb.dataset.course);
       persist(); renderOverall(); renderTabs();
       cb.closest(".course").classList.toggle("done",cb.checked);
+      const meta=$("#semMeta"), p2=semProgress(active);
+      if(meta) meta.textContent=`Semester ${active}${active===mySem?" · semester kamu":""} · ${p2.pct}% selesai`;
     }));
     document.querySelectorAll("[data-scan]").forEach(b=>b.addEventListener("click",()=>
       window.lexscanScan?.(b.dataset.scan,"materi")));
@@ -100,10 +102,15 @@
       if(mySem) active=mySem;
       persist(); renderTabs(); renderDetail();
     });
-    $("#roadmapReset").addEventListener("click",()=>{
+    const resetBtn=$("#roadmapReset");
+    resetBtn.addEventListener("click",()=>{
       if(!done.size) return;
-      if(confirm("Reset semua progres roadmap? Centang mata kuliah akan dihapus.")){
+      if(resetBtn.dataset.armed){
         done.clear(); persist(); renderOverall(); renderTabs(); renderDetail();
+        delete resetBtn.dataset.armed; resetBtn.textContent="Reset progres";
+      }else{
+        resetBtn.dataset.armed="1"; resetBtn.textContent="Yakin? Klik lagi untuk reset";
+        setTimeout(()=>{delete resetBtn.dataset.armed;resetBtn.textContent="Reset progres";},4000);
       }
     });
     renderOverall(); renderTabs(); renderDetail();

@@ -339,3 +339,6 @@ html[data-theme="dark"] .milestone strong{color:var(--brass2)}
   .courseGrid{grid-template-columns:1fr}
   .roadmapTop{gap:14px}
 }
+.semMine{font-size:11.5px;font-weight:800;color:var(--crimson);text-transform:uppercase;letter-spacing:.06em}
+.semTab.active .semMine{color:var(--brass2)}
+.roadmap .panelHead .hint{max-width:560px}

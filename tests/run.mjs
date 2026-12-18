@@ -64,6 +64,8 @@ const drillSubjects=new Set(LEXSCAN_QUESTIONS.map(q=>q[0]));
 check("drill roadmap cocok bank soal", LEXSCAN_ROADMAP.every(s=>s.courses.every(c=>c[2]===null||drillSubjects.has(c[2]))));
 check("elemen roadmap di HTML", ["roadmap","semesterTabs","semesterDetail","mySemester","roadmapBar"].every(id=>html.includes(`id="${id}"`)));
 check("roadmap progres persisten", readFileSync(new URL("../js/roadmap-ui.js", import.meta.url), "utf8").includes("lexscan:roadmap:done"));
+check("persen detail roadmap update langsung", readFileSync(new URL("../js/roadmap-ui.js", import.meta.url), "utf8").includes('$("#semMeta")'));
+check("reset dua langkah tanpa confirm native", !readFileSync(new URL("../js/roadmap-ui.js", import.meta.url), "utf8").includes("confirm(") && !app.includes("confirm("));
 check("tanpa api key/token di kode", !/api[_-]?key\s*[:=]\s*["'][A-Za-z0-9]/i.test(app));
 
 console.log(`\n${pass} pass, ${fail} fail`);
