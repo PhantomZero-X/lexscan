@@ -60,11 +60,15 @@ function score(it){
   if(it.year) s+=1;
   return s;
 }
-function relevance(it, q){
+function termMatch(it, q){
   const terms=q.toLowerCase().split(/\s+/).filter(w=>w.length>2);
   const title=(it.title||"").toLowerCase(), snip=(it.snippet||"").toLowerCase();
   let s=0;
   for(const t of terms){ if(title.includes(t)) s+=5; if(snip.includes(t)) s+=1; }
+  return s;
+}
+function relevance(it, q){
+  let s=termMatch(it,q);
   if(it.openAccess) s+=2;
   if(it.cited) s+=Math.min(4, Math.log10(it.cited+1));
   return s;
@@ -324,11 +328,11 @@ async function scan(force=false){
   const all=(await Promise.all(jobs)).flat();
   if(ctrl.signal.aborted) return;
   const unique=dedupe(all);
-  const relevant=unique.filter(it=>relevance(it,q)>0);
+  const relevant=unique.filter(it=>termMatch(it,q)>0);
   state.results=relevant.length?relevant:unique;
   state.scanning=false; btn.disabled=false; btn.textContent="Scan sekarang";
   const secs=((performance.now()-started)/1000).toFixed(1);
-  $("#scanMeta").textContent=`Scan selesai ${new Date().toLocaleTimeString("id-ID")} dalam ${secs} detik — ${all.length} temuan mentah, ${state.results.length} unik setelah duplikat dibuang.`;
+  $("#scanMeta").textContent=`Scan selesai ${new Date().toLocaleTimeString("id-ID")} dalam ${secs} detik — ${all.length} temuan mentah, ${state.results.length} lolos setelah duplikat dan yang tidak nyambung dibuang. Terbaru = terbaru di antara yang relevan.`;
   try{ localStorage.setItem(cacheKey,JSON.stringify({at:Date.now(),items:state.results})); }catch{}
   renderResults();
   if(state.mode==="soal") $("#soal").scrollIntoView({behavior:"smooth",block:"start"});

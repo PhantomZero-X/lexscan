@@ -43,6 +43,7 @@ for (const host of ["api.openalex.org","api.crossref.org","doaj.org/api","archiv
 for (const host of ["jdihn.go.id","peraturan.go.id","mkri.id","putusan3.mahkamahagung.go.id"]) {
   check(`tautan resmi ${host}`, app.includes(host));
 }
+check("filter relevansi pakai termMatch, bukan bonus OA", app.includes("termMatch(it,q)>0"));
 check("tanpa api key/token di kode", !/api[_-]?key\s*[:=]\s*["'][A-Za-z0-9]/i.test(app));
 
 console.log(`\n${pass} pass, ${fail} fail`);
