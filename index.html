@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LexScan — Scanner Materi, Buku &amp; Soal Hukum</title>
+<meta name="description" content="Scanner real-time untuk mahasiswa Ilmu Hukum: cari materi kuliah, buku, jurnal open access, peraturan, putusan, dan latihan soal dari sumber publik resmi dan akademik.">
+<link rel="canonical" href="https://phantomzero-x.github.io/lexscan/">
+<meta property="og:title" content="LexScan — Scanner Materi, Buku & Soal Hukum">
+<meta property="og:description" content="Satu kolom pencarian untuk materi, buku, jurnal, peraturan, putusan, dan soal latihan Ilmu Hukum. Hasil diambil langsung dari API publik saat kamu menekan Scan.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://phantomzero-x.github.io/lexscan/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1220'/%3E%3Cpath d='M32 10v34M16 18h32M16 18l-7 14h14zM48 18l-7 14h14zM22 52h20' stroke='%23d4af37' stroke-width='4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="./" aria-label="LexScan beranda">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0b1220"/><path d="M32 10v34M16 18h32M16 18l-7 14h14zM48 18l-7 14h14zM22 52h20" stroke="#d4af37" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>Lex<strong>Scan</strong></span>
+  </a>
+  <nav>
+    <a href="#scanner">Scanner</a>
+    <a href="#soal">Latihan Soal</a>
+    <a href="#tersimpan">Tersimpan <span id="savedCount" class="pill">0</span></a>
+    <a href="#sumber">Sumber</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero" id="scanner">
+    <p class="eyebrow">Untuk mahasiswa Ilmu Hukum</p>
+    <h1>Cari materi, buku, jurnal, peraturan &amp; soal hukum. <span>Sekali scan.</span></h1>
+    <p class="lede">LexScan menembak enam API publik secara paralel saat kamu menekan Scan — OpenAlex, Crossref, DOAJ, Internet Archive, Open Library, dan Wikipedia Bahasa Indonesia — lalu menggabungkan, membersihkan duplikat, dan mengurutkannya dari yang terbaru. Bukan database basi. Hasilnya hidup.</p>
+
+    <form id="searchForm" class="searchbox" autocomplete="off">
+      <label class="sr" for="query">Kata kunci pencarian hukum</label>
+      <input id="query" type="search" placeholder="Contoh: hukum pidana, asas legalitas KUHP baru, sengketa tanah…" value="hukum pidana indonesia">
+      <button type="submit" id="scanBtn">Scan sekarang</button>
+    </form>
+
+    <div class="modes" role="tablist" aria-label="Mode pencarian">
+      <button class="mode active" data-mode="semua" role="tab" aria-selected="true">Semua</button>
+      <button class="mode" data-mode="materi" role="tab" aria-selected="false">Materi kuliah</button>
+      <button class="mode" data-mode="buku" role="tab" aria-selected="false">Buku</button>
+      <button class="mode" data-mode="jurnal" role="tab" aria-selected="false">Jurnal</button>
+      <button class="mode" data-mode="soal" role="tab" aria-selected="false">Soal &amp; ujian</button>
+      <button class="mode" data-mode="peraturan" role="tab" aria-selected="false">Peraturan &amp; putusan</button>
+    </div>
+
+    <div class="subjects" id="subjects" aria-label="Mata kuliah"></div>
+
+    <div class="controls">
+      <label>Urutkan
+        <select id="sort">
+          <option value="terbaru" selected>Terbaru dulu</option>
+          <option value="relevan">Paling relevan</option>
+          <option value="terlama">Terlama dulu</option>
+        </select>
+      </label>
+      <label>Tahun minimal
+        <select id="yearMin">
+          <option value="0">Semua tahun</option>
+          <option value="2024">2024+</option>
+          <option value="2020">2020+</option>
+          <option value="2015">2015+</option>
+          <option value="2010">2010+</option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" id="oaOnly"> Hanya open access / bisa dibaca gratis</label>
+      <button type="button" id="forceBtn" class="ghost">Scan ulang paksa</button>
+    </div>
+
+    <div id="sourceStatus" class="sources" aria-live="polite"></div>
+    <p id="scanMeta" class="meta"></p>
+  </section>
+
+  <section class="panel" id="officialPanel" hidden>
+    <h2>Pencarian resmi &amp; kampus</h2>
+    <p class="hint">Sumber berikut tidak menyediakan API publik yang bisa ditembak browser, jadi LexScan membuatkan tautan pencarian resminya dengan kata kuncimu sudah terisi. Klik, hasilnya langsung dari situs resminya — bukan salinan, bukan bajakan.</p>
+    <div id="officialLinks" class="official"></div>
+  </section>
+
+  <section aria-label="Hasil scan">
+    <div class="resultsHead">
+      <h2 id="resultsTitle">Radar terbaru</h2>
+      <span id="resultsCount" class="pill"></span>
+    </div>
+    <div id="results" class="grid"></div>
+    <div id="empty" class="empty" hidden>
+      <h3>Tidak ada hasil yang lolos filter.</h3>
+      <p>Coba longgarkan filter tahun / open access, atau pakai kata kunci yang lebih umum. Scanner yang jujur lebih baik daripada hasil karangan.</p>
+    </div>
+  </section>
+
+  <section class="panel drill" id="soal">
+    <div class="drillHead">
+      <div>
+        <p class="eyebrow">Bank soal bawaan</p>
+        <h2>Latihan soal Ilmu Hukum</h2>
+        <p class="hint"><span id="bankCount"></span> soal pilihan ganda lintas mata kuliah, lengkap dengan pembahasan. Mode <strong>Soal &amp; ujian</strong> di scanner juga mencari soal/panduan ujian terbaru yang dipublikasikan kampus dan jurnal. Soal ujian asli kampusmu tidak bisa dijamin siapa pun — yang menjanjikan itu sedang berbohong.</p>
+      </div>
+      <div class="drillControls">
+        <label>Mata kuliah
+          <select id="drillSubject"></select>
+        </label>
+        <label>Jumlah
+          <select id="drillCount">
+            <option value="5">5 soal</option>
+            <option value="10" selected>10 soal</option>
+            <option value="20">20 soal</option>
+          </select>
+        </label>
+        <button id="drillStart" type="button">Mulai latihan</button>
+      </div>
+    </div>
+    <div id="drillBox" class="drillBox" hidden></div>
+  </section>
+
+  <section class="panel" id="tersimpan">
+    <div class="resultsHead">
+      <h2>Daftar bacaan tersimpan</h2>
+      <div class="row">
+        <button id="exportMd" type="button" class="ghost">Ekspor Markdown</button>
+        <button id="exportJson" type="button" class="ghost">Ekspor JSON</button>
+        <button id="clearSaved" type="button" class="ghost danger">Hapus semua</button>
+      </div>
+    </div>
+    <p class="hint">Tersimpan di browser kamu sendiri (localStorage). Tidak ada akun, tidak ada pelacakan, tidak ada data yang dikirim ke server LexScan — karena servernya memang tidak ada.</p>
+    <div id="savedList" class="grid"></div>
+    <p id="savedEmpty" class="hint">Belum ada yang disimpan. Tekan tombol Simpan pada hasil scan yang berguna.</p>
+  </section>
+
+  <section class="panel" id="sumber">
+    <h2>Sumber &amp; batas jujurnya</h2>
+    <ul class="sourceList">
+      <li><strong>OpenAlex &amp; Crossref</strong> — metadata karya ilmiah dunia, termasuk jurnal hukum Indonesia yang punya DOI. Tautan mengarah ke penerbit/DOI resminya.</li>
+      <li><strong>DOAJ</strong> — jurnal open access terkurasi. Yang muncul di sini memang gratis dibaca secara legal.</li>
+      <li><strong>Internet Archive &amp; Open Library</strong> — katalog buku dan teks yang tersedia publik. LexScan tidak menghosting buku bajakan; status akses mengikuti sumbernya.</li>
+      <li><strong>Wikipedia Bahasa Indonesia</strong> — pintu masuk materi dasar, bukan sumber sitasi akhir untuk skripsi. Cek referensinya, jangan malas.</li>
+      <li><strong>Tautan resmi</strong> — JDIHN, peraturan.go.id, Mahkamah Konstitusi, Direktori Putusan Mahkamah Agung, dan pencarian PDF soal di domain kampus (.ac.id).</li>
+      <li><strong>“Real-time” artinya</strong> kueri ditembakkan langsung ke API saat kamu scan (cache 10 menit agar tidak menghajar API). Indeks tiap sumber tetap bergantung pada kapan mereka mengindeks karya baru.</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <p>LexScan — alat bantu belajar, bukan nasihat hukum. Untuk perkara nyata, konsultasikan ke advokat. Untuk ujian, baca juga slide dosenmu; scanner tidak bisa menyelamatkan yang tidak pernah membuka materi.</p>
+</footer>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="js/questions.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

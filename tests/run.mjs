@@ -1,0 +1,49 @@
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import vm from "node:vm";
+
+const require = createRequire(import.meta.url);
+const { LEXSCAN_QUESTIONS } = require("../js/questions.js");
+
+let pass = 0, fail = 0;
+const check = (name, ok) => { ok ? pass++ : fail++; console.log(`${ok ? "PASS" : "FAIL"} ${name}`); };
+
+// Bank soal
+check("bank soal >= 60", LEXSCAN_QUESTIONS.length >= 60);
+const subjects = new Set(LEXSCAN_QUESTIONS.map(q => q[0]));
+check(">= 12 mata kuliah", subjects.size >= 12);
+check("setiap mata kuliah >= 5 soal", [...subjects].every(s => LEXSCAN_QUESTIONS.filter(q => q[0] === s).length >= 5));
+check("semua soal 4 opsi unik", LEXSCAN_QUESTIONS.every(q => q[2].length === 4 && new Set(q[2]).size === 4));
+check("indeks jawaban valid", LEXSCAN_QUESTIONS.every(q => Number.isInteger(q[3]) && q[3] >= 0 && q[3] < 4));
+check("semua ada pembahasan", LEXSCAN_QUESTIONS.every(q => q[4] && q[4].length > 30));
+check("soal tidak duplikat", new Set(LEXSCAN_QUESTIONS.map(q => q[1])).size === LEXSCAN_QUESTIONS.length);
+check("opsi diacak saat latihan (anti pola jawaban)", readFileSync(new URL("../js/app.js", import.meta.url), "utf8").includes("order.indexOf(ans)"));
+
+// Sintaks JS
+for (const f of ["js/app.js", "js/questions.js"]) {
+  let ok = true;
+  try { new vm.Script(readFileSync(new URL("../" + f, import.meta.url), "utf8")); } catch { ok = false; }
+  check(`sintaks ${f}`, ok);
+}
+
+// HTML: elemen kunci ada, tidak ada emoji dekoratif, canonical benar
+const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+for (const id of ["query","scanBtn","results","sourceStatus","officialLinks","drillBox","savedList"]) {
+  check(`elemen #${id}`, html.includes(`id="${id}"`));
+}
+check("canonical lexscan", html.includes("https://phantomzero-x.github.io/lexscan/"));
+check("mode soal ada", html.includes('data-mode="soal"'));
+check("mode peraturan ada", html.includes('data-mode="peraturan"'));
+
+// app.js: enam sumber live + tautan resmi, tanpa API key
+const app = readFileSync(new URL("../js/app.js", import.meta.url), "utf8");
+for (const host of ["api.openalex.org","api.crossref.org","doaj.org/api","archive.org/advancedsearch","openlibrary.org/search.json","id.wikipedia.org/w/api.php"]) {
+  check(`sumber ${host}`, app.includes(host));
+}
+for (const host of ["jdihn.go.id","peraturan.go.id","mkri.id","putusan3.mahkamahagung.go.id"]) {
+  check(`tautan resmi ${host}`, app.includes(host));
+}
+check("tanpa api key/token di kode", !/api[_-]?key\s*[:=]\s*["'][A-Za-z0-9]/i.test(app));
+
+console.log(`\n${pass} pass, ${fail} fail`);
+process.exit(fail ? 1 : 0);
