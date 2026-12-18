@@ -28,6 +28,7 @@
   <nav class="topnav" aria-label="Navigasi utama">
     <a href="#scanner">Scanner</a>
     <a href="#hasil">Hasil</a>
+    <a href="#roadmap">Roadmap</a>
     <a href="#soal">Latihan Soal</a>
     <a href="#tersimpan">Tersimpan <span id="savedCount" class="pill">0</span></a>
   </nav>
@@ -126,6 +127,30 @@
     </div>
   </section>
 
+  <section class="panel roadmap" id="roadmap">
+    <div class="panelHead">
+      <div>
+        <p class="eyebrow dark">Peta jalan kuliah</p>
+        <h2>Roadmap Ilmu Hukum, <em>semester demi semester.</em></h2>
+      </div>
+      <p class="hint">Kurikulum umum fakultas hukum Indonesia — urutan tiap kampus bisa beda, jadi sesuaikan dengan KRS-mu. Ini peta, bukan jadwal paksa: klik mata kuliah untuk langsung scan materinya, centang yang sudah kamu kuasai.</p>
+    </div>
+    <div class="roadmapTop">
+      <div class="overallProgress">
+        <div class="overallHead"><strong id="roadmapPct">0%</strong><span id="roadmapCount"></span></div>
+        <div class="progress"><i id="roadmapBar" style="width:0%"></i></div>
+      </div>
+      <label class="mySem">Semester saya
+        <select id="mySemester">
+          <option value="0">Belum dipilih</option>
+        </select>
+      </label>
+      <button type="button" id="roadmapReset" class="ghost danger">Reset progres</button>
+    </div>
+    <div id="semesterTabs" class="semesterTabs" role="tablist" aria-label="Pilih semester"></div>
+    <div id="semesterDetail"></div>
+  </section>
+
   <section class="panel drill" id="soal">
     <div class="drillHead">
       <div>
@@ -187,6 +212,7 @@
 <nav class="bottomNav" aria-label="Navigasi bawah">
   <a href="#scanner">Scanner</a>
   <a href="#hasil">Hasil</a>
+    <a href="#roadmap">Roadmap</a>
   <a href="#soal">Soal</a>
   <a href="#tersimpan">Tersimpan</a>
 </nav>
@@ -194,5 +220,7 @@
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="js/questions.js"></script>
 <script src="js/app.js"></script>
+<script src="js/roadmap.js"></script>
+<script src="js/roadmap-ui.js"></script>
 </body>
 </html>

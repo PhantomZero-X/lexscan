@@ -344,6 +344,19 @@ async function scan(force=false){
   if(state.mode==="soal") $("#soal").scrollIntoView({behavior:"smooth",block:"start"});
 }
 
+/* Dipakai roadmap: lompat ke scanner dengan kata kunci + mode tertentu. */
+window.lexscanScan=function(q,mode="materi"){
+  const btn=document.querySelector(`.mode[data-mode="${mode}"]`);
+  if(btn && state.mode!==mode){
+    $$(".mode").forEach(x=>{x.classList.remove("active");x.setAttribute("aria-selected","false");});
+    btn.classList.add("active"); btn.setAttribute("aria-selected","true");
+    state.mode=mode;
+  }
+  const input=$("#query"); input.value=q; input.dispatchEvent(new Event("input"));
+  $("#scanner").scrollIntoView({behavior:"smooth",block:"start"});
+  scan();
+};
+
 /* ---------- Latihan soal ---------- */
 let drill=null;
 function shuffle(a){ const x=[...a]; for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]];} return x; }

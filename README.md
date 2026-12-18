@@ -27,6 +27,14 @@ Hasil di-cache 10 menit di `localStorage` agar tidak menghajar API; tombol
 "Scan ulang paksa" melewati cache. Daftar bacaan tersimpan juga hanya di
 browser pengguna dan bisa diekspor ke Markdown/JSON.
 
+## Roadmap semester
+
+Peta jalan Ilmu Hukum 8 semester (45 mata kuliah): tema, target akhir
+semester, keterampilan, dan daftar mata kuliah per semester. Klik mata kuliah
+untuk langsung scan materi/soalnya atau mulai latihan dari bank soal; centang
+yang sudah dikuasai dan progresnya tersimpan di browser. Urutan kurikulum tiap
+kampus bisa berbeda — ini peta belajar, bukan jadwal paksa.
+
 ## Latihan soal
 
 Bank soal bawaan berisi 60 soal pilihan ganda lintas 12 mata kuliah Ilmu Hukum

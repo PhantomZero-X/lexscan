@@ -281,3 +281,61 @@ footer{max-width:1180px;margin:0 auto;padding:28px clamp(16px,4vw,32px) 44px;
 @media(prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+
+/* ---------- roadmap ---------- */
+.roadmapTop{display:flex;gap:22px;align-items:end;flex-wrap:wrap;margin:24px 0 20px}
+.overallProgress{flex:1;min-width:240px}
+.overallHead{display:flex;align-items:baseline;gap:12px}
+.overallHead strong{font-family:Fraunces,serif;font-size:40px;font-weight:900;color:var(--emerald2);line-height:1}
+html[data-theme="dark"] .overallHead strong{color:var(--brass2)}
+.overallHead span{color:var(--muted);font-weight:700}
+.overallProgress .progress{margin:10px 0 0}
+.mySem{display:flex;flex-direction:column;gap:6px;color:var(--muted);font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+.mySem select{padding:11px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);font:600 15px "Plus Jakarta Sans",sans-serif;text-transform:none;letter-spacing:0}
+.semesterTabs{display:grid;grid-template-columns:repeat(8,1fr);gap:10px;margin-bottom:26px}
+.semTab{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;
+  background:var(--paper);color:var(--ink);border:1.5px solid var(--line);border-radius:18px;padding:14px}
+.semTab:hover{background:var(--paper);border-color:var(--brass);transform:translateY(-2px)}
+.semTab.active{background:var(--emerald);border-color:var(--emerald);color:#fff}
+.semTab.mine{box-shadow:0 0 0 2.5px var(--brass)}
+.semNum{font-family:Fraunces,serif;font-weight:900;font-size:24px;line-height:1;color:var(--crimson)}
+.semTab.active .semNum{color:var(--brass2)}
+.semName{font-size:12.5px;font-weight:700;line-height:1.3;min-height:32px}
+.semBar{display:block;width:100%;height:6px;border-radius:999px;background:var(--chip);overflow:hidden;margin-top:4px}
+.semTab.active .semBar{background:rgba(255,255,255,.22)}
+.semBar i{display:block;height:100%;background:var(--brass);border-radius:999px;transition:width .35s}
+.semPct{font-size:11.5px;font-weight:700;color:var(--muted)}
+.semTab.active .semPct{color:#cfdccf}
+.semHead{display:flex;justify-content:space-between;gap:26px;flex-wrap:wrap;align-items:start}
+.semHead h3{font-family:Fraunces,Georgia,serif;font-size:clamp(28px,4vw,40px);font-weight:900;margin:6px 0 4px;line-height:1.1}
+.milestone{max-width:380px;background:var(--paper);border:1.5px dashed var(--brass);border-radius:18px;padding:16px 18px}
+.milestone strong{display:block;color:var(--crimson);font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:5px}
+html[data-theme="dark"] .milestone strong{color:var(--brass2)}
+.milestone span{color:var(--muted);font-size:15px}
+.skills{display:flex;gap:7px;flex-wrap:wrap;margin:18px 0 20px}
+.courseGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.course{background:var(--paper);border:1.5px solid var(--line);border-radius:18px;padding:18px;
+  display:flex;flex-direction:column;gap:9px;transition:border-color .2s,opacity .2s}
+.course:hover{border-color:var(--brass)}
+.course.done{border-color:var(--ok)}
+.course.done .courseName{text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:var(--ok)}
+.courseCheck{display:flex;align-items:center;gap:12px;cursor:pointer}
+.courseCheck input{position:absolute;opacity:0;width:0;height:0}
+.courseCheck .box{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--line);
+  background:var(--card);display:grid;place-items:center;transition:background .2s,border-color .2s}
+.courseCheck .box::after{content:"";width:13px;height:8px;border-left:3px solid #fff;border-bottom:3px solid #fff;
+  transform:rotate(-45deg) translate(1px,-1px) scale(0);transition:transform .18s}
+.courseCheck input:checked + .box{background:var(--ok);border-color:var(--ok)}
+.courseCheck input:checked + .box::after{transform:rotate(-45deg) translate(1px,-1px) scale(1)}
+.courseCheck input:focus-visible + .box{outline:2px solid var(--brass);outline-offset:2px}
+.courseName{font-weight:800;font-size:17px;line-height:1.3}
+.course p{color:var(--muted);margin:0;font-size:14.5px;flex:1}
+.courseActions{display:flex;gap:7px;flex-wrap:wrap}
+.courseActions button{padding:8px 14px;font-size:13.5px}
+@media(max-width:980px){.semesterTabs{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:560px){
+  .semesterTabs{grid-template-columns:repeat(2,1fr)}
+  .semName{min-height:0}
+  .courseGrid{grid-template-columns:1fr}
+  .roadmapTop{gap:14px}
+}

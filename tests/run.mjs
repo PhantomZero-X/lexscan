@@ -4,6 +4,7 @@ import vm from "node:vm";
 
 const require = createRequire(import.meta.url);
 const { LEXSCAN_QUESTIONS } = require("../js/questions.js");
+const { LEXSCAN_ROADMAP } = require("../js/roadmap.js");
 
 let pass = 0, fail = 0;
 const check = (name, ok) => { ok ? pass++ : fail++; console.log(`${ok ? "PASS" : "FAIL"} ${name}`); };
@@ -20,7 +21,7 @@ check("soal tidak duplikat", new Set(LEXSCAN_QUESTIONS.map(q => q[1])).size === 
 check("opsi diacak saat latihan (anti pola jawaban)", readFileSync(new URL("../js/app.js", import.meta.url), "utf8").includes("order.indexOf(ans)"));
 
 // Sintaks JS
-for (const f of ["js/app.js", "js/questions.js"]) {
+for (const f of ["js/app.js", "js/questions.js", "js/roadmap.js", "js/roadmap-ui.js"]) {
   let ok = true;
   try { new vm.Script(readFileSync(new URL("../" + f, import.meta.url), "utf8")); } catch { ok = false; }
   check(`sintaks ${f}`, ok);
@@ -53,6 +54,16 @@ check("bottom nav mobile", css.includes(".bottomNav"));
 check("scroll-margin anchor", css.includes("scroll-margin-top"));
 check("skor drill update langsung", app.includes('$("#qmeta")'));
 check("mode tidak wrap", css.includes("white-space:nowrap"));
+// Roadmap
+check("roadmap 8 semester berurutan", LEXSCAN_ROADMAP.length===8 && LEXSCAN_ROADMAP.every((s,i)=>s.sem===i+1));
+check("tiap semester >=4 mata kuliah + milestone + skills", LEXSCAN_ROADMAP.every(s=>s.courses.length>=4 && s.milestone.length>30 && s.skills.length>=3));
+const courseNames=LEXSCAN_ROADMAP.flatMap(s=>s.courses.map(c=>c[0]));
+check("nama mata kuliah unik", new Set(courseNames).size===courseNames.length);
+check("tiap mata kuliah ada query scan + deskripsi", LEXSCAN_ROADMAP.every(s=>s.courses.every(c=>c[1].length>5 && c[3].length>15)));
+const drillSubjects=new Set(LEXSCAN_QUESTIONS.map(q=>q[0]));
+check("drill roadmap cocok bank soal", LEXSCAN_ROADMAP.every(s=>s.courses.every(c=>c[2]===null||drillSubjects.has(c[2]))));
+check("elemen roadmap di HTML", ["roadmap","semesterTabs","semesterDetail","mySemester","roadmapBar"].every(id=>html.includes(`id="${id}"`)));
+check("roadmap progres persisten", readFileSync(new URL("../js/roadmap-ui.js", import.meta.url), "utf8").includes("lexscan:roadmap:done"));
 check("tanpa api key/token di kode", !/api[_-]?key\s*[:=]\s*["'][A-Za-z0-9]/i.test(app));
 
 console.log(`\n${pass} pass, ${fail} fail`);
