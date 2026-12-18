@@ -50,6 +50,9 @@ check("shortcut / fokus pencarian", app.includes('e.key==="/"'));
 const css = readFileSync(new URL("../css/style.css", import.meta.url), "utf8");
 check("dark theme di CSS", css.includes('[data-theme="dark"]'));
 check("bottom nav mobile", css.includes(".bottomNav"));
+check("scroll-margin anchor", css.includes("scroll-margin-top"));
+check("skor drill update langsung", app.includes('$("#qmeta")'));
+check("mode tidak wrap", css.includes("white-space:nowrap"));
 check("tanpa api key/token di kode", !/api[_-]?key\s*[:=]\s*["'][A-Za-z0-9]/i.test(app));
 
 console.log(`\n${pass} pass, ${fail} fail`);

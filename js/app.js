@@ -336,7 +336,7 @@ async function scan(force=false){
   const unique=dedupe(all);
   const relevant=unique.filter(it=>termMatch(it,q)>0);
   state.results=relevant.length?relevant:unique;
-  state.scanning=false; btn.disabled=false; btn.textContent="Scan sekarang";
+  state.scanning=false; btn.disabled=false; btn.textContent="Scan";
   const secs=((performance.now()-started)/1000).toFixed(1);
   $("#scanMeta").textContent=`Scan selesai ${new Date().toLocaleTimeString("id-ID")} dalam ${secs} detik — ${all.length} temuan mentah, ${state.results.length} lolos setelah duplikat dan yang tidak nyambung dibuang. Terbaru = terbaru di antara yang relevan.`;
   try{ localStorage.setItem(cacheKey,JSON.stringify({at:Date.now(),items:state.results})); }catch{}
@@ -370,7 +370,7 @@ function renderDrill(){
   }
   const [subject,q,opts,answer,explain]=drill.qs[drill.i];
   box.innerHTML=`
-    <p class="qmeta">Soal ${drill.i+1} dari ${drill.qs.length} · ${esc(subject)} · Skor ${drill.score}</p>
+    <p class="qmeta" id="qmeta">Soal ${drill.i+1} dari ${drill.qs.length} · ${esc(subject)} · Skor ${drill.score}</p>
     <div class="progress"><i style="width:${(drill.i/drill.qs.length)*100}%"></i></div>
     <p class="qtext">${esc(q)}</p>
     <div class="opts">${opts.map((o,i)=>`<button type="button" class="opt" data-opt="${i}"><span class="letter">${"ABCD"[i]}</span><span>${esc(o)}</span></button>`).join("")}</div>
@@ -380,6 +380,7 @@ function renderDrill(){
     if(drill.answered) return; drill.answered=true;
     const pick=+b.dataset.opt, right=pick===answer;
     if(right) drill.score++; else drill.wrong[subject]=(drill.wrong[subject]||0)+1;
+    const qm=$("#qmeta"); if(qm) qm.textContent=`Soal ${drill.i+1} dari ${drill.qs.length} · ${subject} · Skor ${drill.score}`;
     $$(".opt",box).forEach((x,i)=>{ x.disabled=true; if(i===answer)x.classList.add("right"); if(i===pick&&!right)x.classList.add("wrong"); });
     $("#drillFeedback").innerHTML=`<div class="explain"><strong>${right?"Benar.":"Salah."}</strong> ${esc(explain)}</div>
       <p><button type="button" id="drillNext">${drill.i+1>=drill.qs.length?"Lihat hasil":"Soal berikutnya"}</button></p>`;
