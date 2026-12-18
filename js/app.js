@@ -249,17 +249,21 @@ function officialLinks(q){
 function cardHtml(it){
   const isSaved=saved.some(s=>s.id===it.id);
   return `<article class="card">
-    <div class="badges">
-      <span class="badge">${esc(it.type)}</span>
-      <span class="badge">${esc(it.source)}</span>
-      ${it.year?`<span class="badge year">${it.year}</span>`:""}
-      ${it.openAccess?`<span class="badge oa">Open access</span>`:""}
-      ${it.cited?`<span class="badge">${it.cited} sitasi</span>`:""}
+    <div class="cardRail">
+      <div class="cardYear${it.year?"":" none"}">${it.year||"—"}</div>
+      <div class="cardType">${esc(it.type)}</div>
     </div>
-    <h3><a href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.title)}</a></h3>
-    ${it.authors?.length?`<p class="authors">${esc(it.authors.join(", "))}</p>`:""}
-    ${it.snippet?`<p class="snippet">${esc(it.snippet)}</p>`:""}
-    <div class="foot">
+    <div class="cardBody">
+      <div class="badges">
+        <span class="badge">${esc(it.source)}</span>
+        ${it.openAccess?`<span class="badge oa">Open access</span>`:""}
+        ${it.cited?`<span class="badge">${it.cited} sitasi</span>`:""}
+      </div>
+      <h3><a href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.title)}</a></h3>
+      ${it.authors?.length?`<p class="authors">${esc(it.authors.join(", "))}</p>`:""}
+      ${it.snippet?`<p class="snippet">${esc(it.snippet)}</p>`:""}
+    </div>
+    <div class="cardActions">
       <a class="open" href="${esc(it.url)}" target="_blank" rel="noopener">Buka sumber</a>
       <button type="button" class="ghost" data-save="${esc(it.id)}">${isSaved?"Tersimpan":"Simpan"}</button>
       <button type="button" class="ghost" data-cite="${esc(it.id)}">Salin sitasi</button>
@@ -310,6 +314,8 @@ async function scan(force=false){
   const status={};
   for(const s of SOURCES) status[s.id]=sourceEnabled(s.id)?{cls:"scanning",label:"memindai…"}:{cls:"",label:"dilewati mode ini"};
   renderSourceStatus(status);
+  $("#results").innerHTML='<div class="skeleton"></div>'.repeat(4);
+  $("#empty").hidden=true;
   $("#scanMeta").textContent="Menembak API publik secara paralel…";
   const started=performance.now();
 
@@ -367,7 +373,7 @@ function renderDrill(){
     <p class="qmeta">Soal ${drill.i+1} dari ${drill.qs.length} · ${esc(subject)} · Skor ${drill.score}</p>
     <div class="progress"><i style="width:${(drill.i/drill.qs.length)*100}%"></i></div>
     <p class="qtext">${esc(q)}</p>
-    <div class="opts">${opts.map((o,i)=>`<button type="button" class="opt" data-opt="${i}">${"ABCD"[i]}. ${esc(o)}</button>`).join("")}</div>
+    <div class="opts">${opts.map((o,i)=>`<button type="button" class="opt" data-opt="${i}"><span class="letter">${"ABCD"[i]}</span><span>${esc(o)}</span></button>`).join("")}</div>
     <div id="drillFeedback"></div>`;
   drill.answered=false;
   $$(".opt",box).forEach(b=>b.addEventListener("click",()=>{
@@ -384,7 +390,7 @@ function renderDrill(){
 /* ---------- Wiring ---------- */
 function init(){
   $("#subjects").innerHTML=SUBJECTS.map(([label,q])=>`<button type="button" class="subject" data-q="${esc(q)}">${esc(label)}</button>`).join("");
-  $$(".subject").forEach(b=>b.addEventListener("click",()=>{ $("#query").value=b.dataset.q; scan(); }));
+  $$(".subject").forEach(b=>b.addEventListener("click",()=>{ const q=$("#query"); q.value=b.dataset.q; q.dispatchEvent(new Event("input")); scan(); }));
   $$(".mode").forEach(b=>b.addEventListener("click",()=>{
     $$(".mode").forEach(x=>{x.classList.remove("active");x.setAttribute("aria-selected","false");});
     b.classList.add("active"); b.setAttribute("aria-selected","true");
@@ -423,6 +429,22 @@ function init(){
     if(!drill || drill.answered || $("#drillBox").hidden) return;
     const n=parseInt(e.key,10);
     if(n>=1&&n<=4) $$(".opt")[n-1]?.click();
+  });
+
+  $("#bankCountStat").textContent=LEXSCAN_QUESTIONS.length;
+  $("#themeToggle").addEventListener("click",()=>{
+    const next=document.documentElement.dataset.theme==="dark"?"light":"dark";
+    document.documentElement.dataset.theme=next;
+    try{localStorage.setItem("lexscan:theme",next);}catch{}
+  });
+  const queryInput=$("#query"), clearBtn=$("#clearQuery");
+  const syncClear=()=>{clearBtn.hidden=!queryInput.value;};
+  queryInput.addEventListener("input",syncClear); syncClear();
+  clearBtn.addEventListener("click",()=>{queryInput.value="";syncClear();queryInput.focus();});
+  document.addEventListener("keydown",e=>{
+    if(e.key==="/" && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName||"")){
+      e.preventDefault(); queryInput.focus(); queryInput.select();
+    }
   });
 
   renderSaved();

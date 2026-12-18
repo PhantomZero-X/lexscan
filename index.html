@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id">
+<html lang="id" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,95 +10,128 @@
 <meta property="og:description" content="Satu kolom pencarian untuk materi, buku, jurnal, peraturan, putusan, dan soal latihan Ilmu Hukum. Hasil diambil langsung dari API publik saat kamu menekan Scan.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://phantomzero-x.github.io/lexscan/">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1220'/%3E%3Cpath d='M32 10v34M16 18h32M16 18l-7 14h14zM48 18l-7 14h14zM22 52h20' stroke='%23d4af37' stroke-width='4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230e3b2e'/%3E%3Cpath d='M32 10v34M16 18h32M16 18l-7 14h14zM48 18l-7 14h14zM22 52h20' stroke='%23e9c46a' stroke-width='4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
+<script>try{var t=localStorage.getItem("lexscan:theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 </head>
 <body>
 <header class="topbar">
   <a class="brand" href="./" aria-label="LexScan beranda">
-    <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0b1220"/><path d="M32 10v34M16 18h32M16 18l-7 14h14zM48 18l-7 14h14zM22 52h20" stroke="#d4af37" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <span>Lex<strong>Scan</strong></span>
+    <span class="brandMark" aria-hidden="true">
+      <svg viewBox="0 0 64 64"><path d="M32 10v34M16 18h32M16 18l-7 14h14zM48 18l-7 14h14zM22 52h20" stroke="currentColor" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </span>
+    <span>Lex<em>Scan</em></span>
   </a>
-  <nav>
+  <nav class="topnav" aria-label="Navigasi utama">
     <a href="#scanner">Scanner</a>
+    <a href="#hasil">Hasil</a>
     <a href="#soal">Latihan Soal</a>
     <a href="#tersimpan">Tersimpan <span id="savedCount" class="pill">0</span></a>
-    <a href="#sumber">Sumber</a>
   </nav>
+  <button id="themeToggle" type="button" class="themeBtn" aria-label="Ganti tema terang/gelap">
+    <svg class="iconSun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3L19 19M19 5l-1.7 1.7M6.7 17.3L5 19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <svg class="iconMoon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z" fill="currentColor"/></svg>
+  </button>
 </header>
 
 <main>
   <section class="hero" id="scanner">
-    <p class="eyebrow">Untuk mahasiswa Ilmu Hukum</p>
-    <h1>Cari materi, buku, jurnal, peraturan &amp; soal hukum. <span>Sekali scan.</span></h1>
-    <p class="lede">LexScan menembak enam API publik secara paralel saat kamu menekan Scan — OpenAlex, Crossref, DOAJ, Internet Archive, Open Library, dan Wikipedia Bahasa Indonesia — lalu menggabungkan, membersihkan duplikat, dan mengurutkannya dari yang terbaru. Bukan database basi. Hasilnya hidup.</p>
+    <div class="heroMain">
+      <p class="eyebrow"><span class="liveDot" aria-hidden="true"></span> Scanner hukum real-time · Ilmu Hukum</p>
+      <h1>Hukum, tanpa drama <em>mencari.</em></h1>
+      <p class="lede">Satu kata kunci ditembakkan ke enam sumber akademik dan publik sekaligus — materi, buku, jurnal, peraturan, putusan, sampai soal ujian kampus. Hasilnya digabung, dibersihkan, dan diurutkan dari yang terbaru.</p>
 
-    <form id="searchForm" class="searchbox" autocomplete="off">
-      <label class="sr" for="query">Kata kunci pencarian hukum</label>
-      <input id="query" type="search" placeholder="Contoh: hukum pidana, asas legalitas KUHP baru, sengketa tanah…" value="hukum pidana indonesia">
-      <button type="submit" id="scanBtn">Scan sekarang</button>
-    </form>
+      <form id="searchForm" class="searchCard" autocomplete="off">
+        <label class="sr" for="query">Kata kunci pencarian hukum</label>
+        <svg class="searchIcon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        <input id="query" type="search" placeholder="hukum pidana, asas legalitas, sengketa tanah…" value="hukum pidana indonesia">
+        <button type="button" id="clearQuery" class="clearBtn" aria-label="Hapus kata kunci" hidden>&times;</button>
+        <button type="submit" id="scanBtn">Scan</button>
+      </form>
+      <p class="shortcutHint">Tekan <kbd>/</kbd> untuk fokus ke pencarian · <kbd>Enter</kbd> untuk scan</p>
 
-    <div class="modes" role="tablist" aria-label="Mode pencarian">
-      <button class="mode active" data-mode="semua" role="tab" aria-selected="true">Semua</button>
-      <button class="mode" data-mode="materi" role="tab" aria-selected="false">Materi kuliah</button>
-      <button class="mode" data-mode="buku" role="tab" aria-selected="false">Buku</button>
-      <button class="mode" data-mode="jurnal" role="tab" aria-selected="false">Jurnal</button>
-      <button class="mode" data-mode="soal" role="tab" aria-selected="false">Soal &amp; ujian</button>
-      <button class="mode" data-mode="peraturan" role="tab" aria-selected="false">Peraturan &amp; putusan</button>
+      <div class="modes" role="tablist" aria-label="Mode pencarian">
+        <button class="mode active" data-mode="semua" role="tab" aria-selected="true">Semua</button>
+        <button class="mode" data-mode="materi" role="tab" aria-selected="false">Materi kuliah</button>
+        <button class="mode" data-mode="buku" role="tab" aria-selected="false">Buku</button>
+        <button class="mode" data-mode="jurnal" role="tab" aria-selected="false">Jurnal</button>
+        <button class="mode" data-mode="soal" role="tab" aria-selected="false">Soal &amp; ujian</button>
+        <button class="mode" data-mode="peraturan" role="tab" aria-selected="false">Peraturan &amp; putusan</button>
+      </div>
+
+      <p class="chipLabel">Mata kuliah</p>
+      <div class="subjects" id="subjects" aria-label="Mata kuliah"></div>
     </div>
 
-    <div class="subjects" id="subjects" aria-label="Mata kuliah"></div>
+    <aside class="radar" aria-label="Status sumber data">
+      <div class="radarHead">
+        <h2>Radar sumber</h2>
+        <span class="radarLive"><span class="liveDot" aria-hidden="true"></span> LIVE</span>
+      </div>
+      <div id="sourceStatus" class="sources" aria-live="polite"></div>
+      <p id="scanMeta" class="meta"></p>
+      <div class="radarStats">
+        <div><strong>6</strong><span>sumber API</span></div>
+        <div><strong id="bankCountStat">60</strong><span>soal latihan</span></div>
+        <div><strong>12</strong><span>mata kuliah</span></div>
+      </div>
+      <p class="radarNote">“Real-time” = kueri ditembakkan saat kamu scan, bukan database basi. Cache 10 menit biar API-nya tidak kamu hajar.</p>
+    </aside>
+  </section>
 
-    <div class="controls">
-      <label>Urutkan
-        <select id="sort">
-          <option value="terbaru" selected>Terbaru dulu</option>
-          <option value="relevan">Paling relevan</option>
-          <option value="terlama">Terlama dulu</option>
-        </select>
-      </label>
-      <label>Tahun minimal
-        <select id="yearMin">
-          <option value="0">Semua tahun</option>
-          <option value="2024">2024+</option>
-          <option value="2020">2020+</option>
-          <option value="2015">2015+</option>
-          <option value="2010">2010+</option>
-        </select>
-      </label>
-      <label class="check"><input type="checkbox" id="oaOnly"> Hanya open access / bisa dibaca gratis</label>
-      <button type="button" id="forceBtn" class="ghost">Scan ulang paksa</button>
-    </div>
-
-    <div id="sourceStatus" class="sources" aria-live="polite"></div>
-    <p id="scanMeta" class="meta"></p>
+  <section class="toolbar" aria-label="Filter hasil">
+    <label>Urutkan
+      <select id="sort">
+        <option value="terbaru" selected>Terbaru dulu</option>
+        <option value="relevan">Paling relevan</option>
+        <option value="terlama">Terlama dulu</option>
+      </select>
+    </label>
+    <label>Tahun minimal
+      <select id="yearMin">
+        <option value="0">Semua tahun</option>
+        <option value="2024">2024+</option>
+        <option value="2020">2020+</option>
+        <option value="2015">2015+</option>
+        <option value="2010">2010+</option>
+      </select>
+    </label>
+    <label class="check"><input type="checkbox" id="oaOnly"><span class="switch" aria-hidden="true"></span> Hanya open access</label>
+    <button type="button" id="forceBtn" class="ghost">Scan ulang paksa</button>
   </section>
 
   <section class="panel" id="officialPanel" hidden>
-    <h2>Pencarian resmi &amp; kampus</h2>
-    <p class="hint">Sumber berikut tidak menyediakan API publik yang bisa ditembak browser, jadi LexScan membuatkan tautan pencarian resminya dengan kata kuncimu sudah terisi. Klik, hasilnya langsung dari situs resminya — bukan salinan, bukan bajakan.</p>
+    <div class="panelHead">
+      <div>
+        <p class="eyebrow dark">Jalur resmi</p>
+        <h2>Pencarian resmi &amp; kampus</h2>
+      </div>
+      <p class="hint">Sumber ini tidak punya API publik untuk browser, jadi LexScan membuatkan tautan pencarian resminya dengan kata kuncimu sudah terisi.</p>
+    </div>
     <div id="officialLinks" class="official"></div>
   </section>
 
-  <section aria-label="Hasil scan">
+  <section id="hasil" aria-label="Hasil scan">
     <div class="resultsHead">
       <h2 id="resultsTitle">Radar terbaru</h2>
-      <span id="resultsCount" class="pill"></span>
+      <span id="resultsCount" class="pill big"></span>
     </div>
-    <div id="results" class="grid"></div>
+    <div id="results" class="resultList"></div>
     <div id="empty" class="empty" hidden>
       <h3>Tidak ada hasil yang lolos filter.</h3>
-      <p>Coba longgarkan filter tahun / open access, atau pakai kata kunci yang lebih umum. Scanner yang jujur lebih baik daripada hasil karangan.</p>
+      <p>Longgarkan filter tahun / open access, atau pakai kata kunci yang lebih umum. Scanner jujur lebih baik daripada hasil karangan.</p>
     </div>
   </section>
 
   <section class="panel drill" id="soal">
     <div class="drillHead">
       <div>
-        <p class="eyebrow">Bank soal bawaan</p>
-        <h2>Latihan soal Ilmu Hukum</h2>
-        <p class="hint"><span id="bankCount"></span> soal pilihan ganda lintas mata kuliah, lengkap dengan pembahasan. Mode <strong>Soal &amp; ujian</strong> di scanner juga mencari soal/panduan ujian terbaru yang dipublikasikan kampus dan jurnal. Soal ujian asli kampusmu tidak bisa dijamin siapa pun — yang menjanjikan itu sedang berbohong.</p>
+        <p class="eyebrow dark">Bank soal bawaan</p>
+        <h2>Latihan soal, <em>seperti ujian beneran.</em></h2>
+        <p class="hint"><span id="bankCount"></span> soal pilihan ganda lintas mata kuliah, opsi diacak, pembahasan langsung, titik lemahmu dibongkar di akhir. Mode <strong>Soal &amp; ujian</strong> di scanner juga mencari soal terbaru yang dipublikasikan kampus. Soal asli kampusmu tidak bisa dijamin siapa pun — yang menjanjikan itu sedang berbohong.</p>
       </div>
       <div class="drillControls">
         <label>Mata kuliah
@@ -119,34 +152,44 @@
 
   <section class="panel" id="tersimpan">
     <div class="resultsHead">
-      <h2>Daftar bacaan tersimpan</h2>
+      <div>
+        <p class="eyebrow dark">Perpustakaan pribadi</p>
+        <h2>Daftar bacaan tersimpan</h2>
+      </div>
       <div class="row">
         <button id="exportMd" type="button" class="ghost">Ekspor Markdown</button>
         <button id="exportJson" type="button" class="ghost">Ekspor JSON</button>
         <button id="clearSaved" type="button" class="ghost danger">Hapus semua</button>
       </div>
     </div>
-    <p class="hint">Tersimpan di browser kamu sendiri (localStorage). Tidak ada akun, tidak ada pelacakan, tidak ada data yang dikirim ke server LexScan — karena servernya memang tidak ada.</p>
-    <div id="savedList" class="grid"></div>
-    <p id="savedEmpty" class="hint">Belum ada yang disimpan. Tekan tombol Simpan pada hasil scan yang berguna.</p>
+    <p class="hint">Tersimpan di browser kamu sendiri. Tanpa akun, tanpa pelacakan — server LexScan memang tidak ada.</p>
+    <div id="savedList" class="resultList"></div>
+    <p id="savedEmpty" class="hint">Belum ada yang disimpan. Tekan Simpan pada hasil yang berguna.</p>
   </section>
 
   <section class="panel" id="sumber">
+    <p class="eyebrow dark">Transparansi</p>
     <h2>Sumber &amp; batas jujurnya</h2>
     <ul class="sourceList">
-      <li><strong>OpenAlex &amp; Crossref</strong> — metadata karya ilmiah dunia, termasuk jurnal hukum Indonesia yang punya DOI. Tautan mengarah ke penerbit/DOI resminya.</li>
-      <li><strong>DOAJ</strong> — jurnal open access terkurasi. Yang muncul di sini memang gratis dibaca secara legal.</li>
-      <li><strong>Internet Archive &amp; Open Library</strong> — katalog buku dan teks yang tersedia publik. LexScan tidak menghosting buku bajakan; status akses mengikuti sumbernya.</li>
-      <li><strong>Wikipedia Bahasa Indonesia</strong> — pintu masuk materi dasar, bukan sumber sitasi akhir untuk skripsi. Cek referensinya, jangan malas.</li>
-      <li><strong>Tautan resmi</strong> — JDIHN, peraturan.go.id, Mahkamah Konstitusi, Direktori Putusan Mahkamah Agung, dan pencarian PDF soal di domain kampus (.ac.id).</li>
-      <li><strong>“Real-time” artinya</strong> kueri ditembakkan langsung ke API saat kamu scan (cache 10 menit agar tidak menghajar API). Indeks tiap sumber tetap bergantung pada kapan mereka mengindeks karya baru.</li>
+      <li><strong>OpenAlex &amp; Crossref</strong> — metadata karya ilmiah dunia, termasuk jurnal hukum Indonesia ber-DOI.</li>
+      <li><strong>DOAJ</strong> — jurnal open access terkurasi, gratis dibaca secara legal.</li>
+      <li><strong>Internet Archive &amp; Open Library</strong> — katalog buku publik. LexScan tidak menghosting buku bajakan.</li>
+      <li><strong>Wikipedia Bahasa Indonesia</strong> — pintu masuk materi dasar, bukan sitasi akhir skripsi.</li>
+      <li><strong>Tautan resmi</strong> — JDIHN, peraturan.go.id, MK, Direktori Putusan MA, GARUDA, PDF soal kampus.</li>
     </ul>
   </section>
 </main>
 
 <footer>
-  <p>LexScan — alat bantu belajar, bukan nasihat hukum. Untuk perkara nyata, konsultasikan ke advokat. Untuk ujian, baca juga slide dosenmu; scanner tidak bisa menyelamatkan yang tidak pernah membuka materi.</p>
+  <p><strong>LexScan</strong> — alat bantu belajar, bukan nasihat hukum. Untuk perkara nyata konsultasikan ke advokat; untuk ujian, baca juga slide dosenmu.</p>
 </footer>
+
+<nav class="bottomNav" aria-label="Navigasi bawah">
+  <a href="#scanner">Scanner</a>
+  <a href="#hasil">Hasil</a>
+  <a href="#soal">Soal</a>
+  <a href="#tersimpan">Tersimpan</a>
+</nav>
 
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="js/questions.js"></script>
